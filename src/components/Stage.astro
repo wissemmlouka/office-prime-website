@@ -1,0 +1,10 @@
+---
+import { lien } from '../config';
+---
+<div class="scene plan3d">
+  <img class="affiche" src={lien('rendus/plan.webp')} srcset={`${lien('rendus/plan-m.webp')} 900w, ${lien('rendus/plan.webp')} 1600w`} sizes="(max-width: 960px) 100vw, 62vw" width="1600" height="1216" alt="Plan en 3D de bureaux meublés : deux bureaux de direction, une salle de réunion, trois benches, un accueil et un coin détente" fetchpriority="high" />
+  <canvas tabindex="0" role="img" aria-label="Plan en 3D de vos bureaux. Flèches gauche et droite pour le faire tourner."></canvas>
+  <div class="bulle" hidden><a href="#"></a></div>
+  <div class="vues" role="group" aria-label="Angle de vue"><button type="button" data-vue="3d" aria-pressed="true">3D</button><button type="button" data-vue="plan" aria-pressed="false">Vu du dessus</button></div>
+  <p class="repli">Votre navigateur n’affiche pas la 3D. Le calcul du mobilier fonctionne quand même.</p>
+</div>

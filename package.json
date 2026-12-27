@@ -1,0 +1,28 @@
+{
+  "name": "office-prime-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "rendus": "node tools/rendus.mjs",
+    "hors-ligne": "node tools/hors-ligne.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.2.0",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

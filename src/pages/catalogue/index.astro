@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import Carte from '../../components/Carte.astro';
+import { PRODUITS, RAYONS, du } from '../../data/catalogue';
+import { ESPACES } from '../../data/espaces';
+import { SITE } from '../../config';
+const lieux = (r: string) => ESPACES.filter((e) => e.rayons.includes(r)).map((e) => e.nom).join(' ');
+let k = 0;
+---
+<Base titre="Catalogue de mobilier de bureau | Office Prime" description={`${PRODUITS.length} modèles : bureaux, benches, tables de réunion, sièges, salons, rangements et accessoires, avec leurs dimensions.`}>
+  <div class="cat-tete"><h1>Catalogue</h1>
+    <form role="search"><label class="vh" for="q">Chercher un modèle</label><input id="q" name="q" type="search" placeholder="Chercher : bench, Horizon, 2 400…" autocomplete="off" /></form><p data-total aria-live="polite">{PRODUITS.length} modèles</p></div>
+  <div class="cat">
+    <nav class="rayons" aria-label="Rayons">{RAYONS.map((r) => <a href={`#${r.id}`}>{r.nom}</a>)}</nav>
+    <div>
+      {RAYONS.map((r) => <section id={r.id} data-groupe><h2>{r.nom}</h2><p class="intro">{r.intro}</p><ul class="grille">{du(r.id).map((p) => <li data-mots={`${p.nom} ${p.type} ${r.nom} ${lieux(r.id)} ${p.dim?.join(' ') ?? ''}`}><Carte p={p} vite={k++ < 4} /></li>)}</ul></section>)}
+      <div class="rien" hidden><h2>Aucun modèle ne correspond</h2><p>Essayez un nom de gamme ou un type de meuble, ou demandez directement au showroom : <a href={`https://wa.me/${SITE.whatsapp}`}>{SITE.tel}</a>.</p></div>
+    </div>
+  </div>
+  <script>import '../../client/catalogue';</script>
+</Base>

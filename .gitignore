@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-hors-ligne/
+.astro/
+.DS_Store
+*.log

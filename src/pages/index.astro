@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Stage from '../components/Stage.astro';
+import Noms from '../components/Noms.astro';
+import Fleches from '../components/Fleches.astro';
+import Carte from '../components/Carte.astro';
+import { SITE, lien } from '../config';
+import { ESPACES } from '../data/espaces';
+import { PRODUITS, parId, rayon } from '../data/catalogue';
+import { DEFAUT } from '../client/vues';
+import { LIMITES, compter, implanter } from '../plan/implanter';
+const plan = implanter(DEFAUT), inv = [...compter(plan)], pieces = inv.reduce((a, [, n]) => a + n, 0);
+const choix = ['bureau-horizon', 'bench-primavera-6', 'reunion-sky', 'accueil-prime-plus', 'tekna-gm', 'salon-lombard', 'element-momento', 'bureau-white', 'reunion-biscotto', 'salon-barcelone'].map((i) => parId.get(i)!);
+---
+<Base titre="Office Prime, mobilier de bureau à La Marsa" description="Dites combien vous serez : le site meuble vos bureaux en 3D avec le mobilier Office Prime et prépare la demande de devis. Showroom à La Marsa, Tunis." classe="accueil"
+  precharge={`<link rel="preload" as="image" href="${lien('rendus/plan.webp')}" imagesrcset="${lien('rendus/plan-m.webp')} 900w, ${lien('rendus/plan.webp')} 1600w" imagesizes="(max-width: 960px) 100vw, 62vw" fetchpriority="high">`}>
+  <section class="hero" data-plan="court" data-base={lien('')}>
+    <div class="hero-t">
+      <h1>Combien <span class="nc">serez-vous</span> au bureau&nbsp;?</h1>
+      <div class="compteur"><button type="button" data-pas="-1" aria-label="Une personne de moins">−</button><input name="personnes" type="number" inputmode="numeric" min={LIMITES.min} max={LIMITES.max} value={DEFAUT.personnes} aria-label="Nombre de personnes" autocomplete="off" /><button type="button" data-pas="1" aria-label="Une personne de plus">+</button><span>personnes</span></div>
+      <fieldset class="zones"><legend>Avec</legend>
+        <label><input type="checkbox" data-zone="reunion" checked autocomplete="off" />Salle de réunion</label><label><input type="checkbox" data-zone="accueil" checked autocomplete="off" />Accueil</label><label><input type="checkbox" data-zone="detente" checked autocomplete="off" />Coin détente</label>
+      </fieldset>
+      <p class="bilan" aria-live="polite">Il vous faut environ <b data-surface>{Math.round(plan.surface)} m²</b> et <b><span data-pieces>{pieces}</span> meubles</b>.</p>
+      <div class="actions"><button type="button" class="btn" data-devis>Demander le devis de ce plan</button><a class="btn clair" data-vers-plan href={lien('planifier/')}>Régler le plan</a></div>
+    </div>
+    <Stage />
+  </section>
+
+  <section class="bloc" data-rangee>
+    <div class="tete"><h2>Le mobilier de votre plan</h2><Fleches /></div>
+    <ul class="piste inventaire" data-inventaire>
+      {inv.map(([id, n]) => { const p = parId.get(id)!; return <li data-id={id}><a href={lien(`produits/${id}/`)}><img src={lien(`rendus/${id}-s.webp`)} alt="" width="300" height="250" loading="lazy" decoding="async" /><b>{n}</b><span class="n">{p.nom}</span><span class="t">{p.type}</span></a></li>; })}
+    </ul>
+  </section>
+
+  <section class="bloc">
+    <div class="tete"><h2>Entrez par la pièce à meubler</h2><a class="lien" href={lien('catalogue/')}>Tout le catalogue, {PRODUITS.length} modèles</a></div>
+    <div class="espaces">
+      {ESPACES.map((e) => <article class={`espace e-${e.id}`}>
+        <img src={lien(`rendus/espace-${e.id}-s.webp`)} srcset={`${lien(`rendus/espace-${e.id}-s.webp`)} 560w, ${lien(`rendus/espace-${e.id}.webp`)} 1000w`} sizes="(max-width: 760px) 92vw, 46vw" width="1000" height="775" alt="" loading="lazy" decoding="async" />
+        <div><h3>{e.nom}</h3><p>{e.texte}</p><p class="rs">{e.rayons.map((r) => <a href={lien(`catalogue/#${r}`)}>{rayon(r).nom}</a>)}</p></div>
+      </article>)}
+    </div>
+  </section>
+
+  <section class="bloc" data-rangee>
+    <div class="tete"><h2>Des modèles à regarder de près</h2><Fleches /></div>
+    <ul class="piste cartes">{choix.map((p) => <li><Carte p={p} /></li>)}</ul>
+  </section>
+
+  <section class="bande">
+    <div class="bande-t"><h2>Du premier plan jusqu’au dernier siège monté</h2><p>Office Prime équipe les entreprises et les administrations depuis plus de 25 ans. Le mobilier n’est qu’une partie du travail.</p><a class="btn soleil" href={lien('services/')}>Voir les services</a></div>
+    <ul><li><h3>Agencement sur mesure</h3><p>Des solutions dessinées pour votre surface.</p></li><li><h3>Fourniture et montage</h3><p>Le mobilier est fourni et monté sur place.</p></li><li><h3>Salles de réunion</h3><p>L’aménagement complet, de la table à la circulation.</p></li></ul>
+  </section>
+
+  <section class="bloc visite">
+    <div><h2>Venez vous asseoir dessus</h2><p>Un siège se choisit assis. Le showroom est à La Marsa, sur la GP9.</p></div>
+    <address>{SITE.adresse.map((l) => <span>{l}</span>)}</address>
+    <div class="actions"><a class="btn" href={SITE.carte} rel="noopener">Voir le trajet</a><a class="btn clair" href={`tel:${SITE.telBrut}`}>{SITE.tel}</a></div>
+  </section>
+  <Noms />
+  <script>import '../client/planificateur';</script>
+</Base>

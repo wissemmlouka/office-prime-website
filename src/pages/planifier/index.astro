@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import Stage from '../../components/Stage.astro';
+import Noms from '../../components/Noms.astro';
+import Fleches from '../../components/Fleches.astro';
+import { lien } from '../../config';
+import { BOIS, TISSUS } from '../../client/etat';
+import { DEFAUT } from '../../client/vues';
+import { LIMITES } from '../../plan/implanter';
+---
+<Base titre="Planifier mes bureaux en 3D | Office Prime" description="Réglez le nombre de personnes, la surface et les pièces : le plan se meuble à l’échelle avec le mobilier Office Prime. Partagez-le ou demandez le devis.">
+  <section class="atelier" data-plan="complet" data-base={lien('')}>
+    <div class="reglages">
+      <h1>Planifier mes bureaux</h1>
+      <div class="compteur petit"><button type="button" data-pas="-1" aria-label="Une personne de moins">−</button><input name="personnes" type="number" inputmode="numeric" min={LIMITES.min} max={LIMITES.max} value={DEFAUT.personnes} aria-label="Nombre de personnes" autocomplete="off" /><button type="button" data-pas="1" aria-label="Une personne de plus">+</button><span>personnes</span></div>
+      <fieldset class="segments"><legend>Bureaux de direction fermés</legend>{[0, 1, 2, 3].map((n) => <label><input type="radio" name="directions" value={n} checked={n === DEFAUT.directions} autocomplete="off" /><span>{n}</span></label>)}</fieldset>
+      <fieldset class="zones"><legend>Pièces</legend>
+        <label><input type="checkbox" data-zone="reunion" checked autocomplete="off" />Salle de réunion</label><label><input type="checkbox" data-zone="accueil" checked autocomplete="off" />Accueil</label><label><input type="checkbox" data-zone="detente" checked autocomplete="off" />Coin détente</label>
+      </fieldset>
+      <div class="glisse"><label for="surface">Surface <output data-surface></output></label><input id="surface" name="surface" type="range" step="1" autocomplete="off" /><small data-mini></small></div>
+      <fieldset class="teintes"><legend>Plateaux</legend>{BOIS.map(([n, c], i) => <label title={n}><input type="radio" name="bois" value={i} checked={!i} autocomplete="off" /><i style={`background:${c}`}></i><span class="vh">{n}</span></label>)}</fieldset>
+      <fieldset class="teintes"><legend>Assises</legend>{TISSUS.map(([n, c], i) => <label title={n}><input type="radio" name="tissu" value={i} checked={!i} autocomplete="off" /><i style={`background:${c}`}></i><span class="vh">{n}</span></label>)}</fieldset>
+      <p class="petit-t">Teintes indicatives, à confirmer avec le devis.</p>
+    </div>
+    <div class="vue">
+      <Stage />
+      <div class="barre">
+        <p aria-live="polite"><b data-postes></b> postes, <b data-surface></b>, <span data-dims></span></p>
+        <div class="actions"><button type="button" class="btn clair" data-partager>Copier le lien</button><button type="button" class="btn clair" data-image>Enregistrer l’image</button><button type="button" class="btn clair" data-ajouter-plan>Ajouter à ma liste</button><button type="button" class="btn" data-devis>Demander le devis</button></div>
+      </div>
+    </div>
+  </section>
+  <section class="bloc" data-rangee><div class="tete"><h2>Le mobilier de votre plan</h2><Fleches /></div><ul class="piste inventaire" data-inventaire></ul>
+    <p class="petit-t">Le plan place le mobilier à l’échelle, avec un passage de 1,30 m devant les pièces fermées. Portes, poteaux et fenêtres se règlent avec Office Prime, sur le plan de vos locaux.</p></section>
+  <Noms />
+  <script>import '../../client/planificateur';</script>
+</Base>

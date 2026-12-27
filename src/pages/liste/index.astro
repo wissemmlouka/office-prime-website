@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Noms from '../../components/Noms.astro';
+import { SITE, lien } from '../../config';
+---
+<Base titre="Ma liste et demande de devis | Office Prime" description="Vérifiez les quantités et envoyez votre demande de devis à Office Prime par WhatsApp ou par e-mail.">
+  <div class="devis" data-liste data-base={lien('')} data-wa={SITE.whatsapp} data-mail={SITE.email}>
+    <section><h1>Ma liste</h1>
+      <p class="monplan" hidden><span></span> <a href={lien('planifier/')}>Revoir le plan</a></p>
+      <ul class="lignes"></ul>
+      <div class="vide"><p>Votre liste est vide. Laissez le plan la remplir, ou choisissez les modèles un par un.</p><div class="actions"><a class="btn" href={lien('planifier/')}>Planifier mes bureaux</a><a class="btn clair" href={lien('catalogue/')}>Ouvrir le catalogue</a></div></div>
+      <button type="button" class="vider" hidden>Vider la liste</button></section>
+    <form><h2>Demander le devis</h2><p>La demande part de votre WhatsApp ou de votre messagerie. Vous la relisez avant de l’envoyer.</p>
+      <label>Nom et prénom<input name="nom" autocomplete="name" required /></label><label>Entreprise<input name="entreprise" autocomplete="organization" /></label>
+      <label>Téléphone<input name="telephone" type="tel" autocomplete="tel" /></label><label>Ville<input name="ville" autocomplete="address-level2" /></label>
+      <label class="large">Votre message<textarea name="message" rows="4" placeholder="Délai souhaité, étage, finitions…"></textarea></label>
+      <div class="actions large"><button class="btn" value="wa">Envoyer sur WhatsApp</button><button class="btn clair" value="mail">Envoyer par e-mail</button></div>
+      <div class="suite large" hidden role="status"><p><b></b> Si rien ne s’ouvre, copiez ce texte et envoyez-le à {SITE.email} ou au {SITE.tel}.</p><textarea readonly rows="8" aria-label="Texte de la demande"></textarea></div></form>
+  </div>
+  <Noms tout />
+  <script>import '../../client/devis';</script>
+</Base>

@@ -1,0 +1,7 @@
+---
+import { PRODUITS, cotes, parId } from '../data/catalogue';
+import { EMPRISE } from '../plan/implanter';
+const { tout = false } = Astro.props as { tout?: boolean };
+const l = tout ? PRODUITS : Object.keys(EMPRISE).map((i) => parId.get(i)).filter((p) => !!p);
+---
+<script id="noms" type="application/json" is:inline set:html={JSON.stringify(Object.fromEntries(l.map((p) => [p.id, p.type === 'Accessoire' ? [p.nom, '', cotes(p)] : [p.nom, p.type, cotes(p)]])))}></script>
