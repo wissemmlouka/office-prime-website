@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { PRODUITS, RAYONS, du, parId } from '../src/data/catalogue';
+import { photos } from '../src/data/photos';
+import { PRODUITS, RAYONS, du, en3d, parId } from '../src/data/catalogue';
 import { MODELES } from '../src/moteur/meubles';
 import { mailler, PAS } from '../src/moteur/geo';
 import { EMPRISE } from '../src/plan/implanter';
@@ -7,7 +8,7 @@ import { EMPRISE } from '../src/plan/implanter';
 it('catalogue cohérent', () => {
   expect(new Set(PRODUITS.map((p) => p.id)).size).toBe(PRODUITS.length);
   for (const r of RAYONS) { expect(du(r.id).length, r.id).toBeGreaterThan(0); expect(parId.has(r.phare), r.phare).toBe(true); }
-  for (const p of PRODUITS) expect(MODELES[p.id], p.id).toBeTypeOf('function');
+  for (const p of PRODUITS) { expect(photos(p.id).length, p.id).toBeGreaterThan(0); if (en3d(p)) expect(MODELES[p.id], p.id).toBeTypeOf('function'); }
   for (const id of Object.keys(EMPRISE)) if (id !== 'plante') expect(parId.has(id), id).toBe(true);
 });
 

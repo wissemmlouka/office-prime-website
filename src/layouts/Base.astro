@@ -2,7 +2,7 @@
 import '../styles/site.css';
 import { INDEXER, SITE, lien } from '../config';
 interface Props { titre: string; description: string; image?: string; classe?: string; precharge?: string; ld?: object; }
-const { titre, description, image = 'rendus/plan.webp', classe = '', precharge, ld } = Astro.props;
+const { titre, description, image = 'photos/ambiance-0.webp', classe = '', precharge, ld } = Astro.props;
 const ici = Astro.url.pathname;
 const nav = [['catalogue/', 'Catalogue'], ['planifier/', 'Planifier mes bureaux'], ['services/', 'Services'], ['showroom/', 'Showroom']];
 const org = { '@context': 'https://schema.org', '@type': 'FurnitureStore', name: SITE.nom, telephone: SITE.tel, email: SITE.email, url: Astro.site?.href, sameAs: [SITE.facebook, SITE.instagram], address: { '@type': 'PostalAddress', streetAddress: 'Showroom N°2, GP9, Immeuble Azaeiz, Cité Essalama', postalCode: '2076', addressLocality: 'La Marsa', addressCountry: 'TN' } };
@@ -18,8 +18,8 @@ const org = { '@context': 'https://schema.org', '@type': 'FurnitureStore', name:
   <link rel="canonical" href={new URL(ici, Astro.site)} />
   <meta property="og:title" content={titre} /><meta property="og:description" content={description} /><meta property="og:type" content="website" /><meta property="og:locale" content="fr_TN" />
   <meta property="og:image" content={new URL(lien(image), Astro.site)} />
-  <meta name="theme-color" content="#d3dcf7" />
-  <link rel="icon" href={lien('icone.svg')} type="image/svg+xml" />
+  <meta name="theme-color" content="#d5e8f4" />
+  <link rel="icon" href={lien('icone.png')} type="image/png" />
   <link rel="preload" href={lien('fonts/familjen.woff2')} as="font" type="font/woff2" crossorigin />
   <style is:inline set:html={`@font-face{font-family:Familjen;src:url(${lien('fonts/familjen.woff2')}) format("woff2");font-weight:400 700;font-display:swap}@font-face{font-family:Secours;src:local(Arial),local(Liberation Sans),local(Helvetica);size-adjust:94%;ascent-override:102%;descent-override:30%;line-gap-override:0%}`}></style>
   {precharge && <Fragment set:html={precharge} />}
@@ -28,7 +28,7 @@ const org = { '@context': 'https://schema.org', '@type': 'FurnitureStore', name:
 <body class={classe}>
   <a class="saut" href="#contenu">Aller au contenu</a>
   <header class="entete">
-    <a class="logo" href={lien('')} aria-label="Office Prime, accueil"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12 16 5l13 7-13 7z" fill="var(--soleil)"/><path d="M3 12v4l13 7v-4zM29 12v4l-13 7v-4z" fill="var(--encre)"/><path d="M5 17v8M27 17v8M16 23v5" stroke="var(--encre)" stroke-width="2"/></svg>Office Prime</a>
+    <a class="logo" href={lien('')}><img src={lien('logo.webp')} width="398" height="160" alt="Office Prime" /></a>
     <nav class="menu" id="menu" aria-label="Principal">{nav.map(([h, t]) => <a href={lien(h)} aria-current={ici.startsWith(lien(h)) ? 'page' : undefined}>{t}</a>)}</nav>
     <a class="maliste" href={lien('liste/')}>Ma liste <span data-compte hidden>0</span></a>
     <button class="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>

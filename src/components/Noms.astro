@@ -1,7 +1,9 @@
 ---
 import { PRODUITS, cotes, parId } from '../data/catalogue';
+import { vignette } from '../data/photos';
 import { EMPRISE } from '../plan/implanter';
 const { tout = false } = Astro.props as { tout?: boolean };
+const blanc = (i: string) => (vignette(i)?.blanc ? 'blanc' : '');
 const l = tout ? PRODUITS : Object.keys(EMPRISE).map((i) => parId.get(i)).filter((p) => !!p);
 ---
-<script id="noms" type="application/json" is:inline set:html={JSON.stringify(Object.fromEntries(l.map((p) => [p.id, p.type === 'Accessoire' ? [p.nom, '', cotes(p)] : [p.nom, p.type, cotes(p)]])))}></script>
+<script id="noms" type="application/json" is:inline set:html={JSON.stringify(Object.fromEntries(l.map((p) => [p.id, p.type === 'Accessoire' ? [p.nom, '', cotes(p), blanc(p.id)] : [p.nom, p.type, cotes(p), blanc(p.id)]])))}></script>

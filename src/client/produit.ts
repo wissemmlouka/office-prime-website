@@ -34,8 +34,14 @@ if (boite && toile) {
       const s = new Scene(toile, { yaw: 0.6, pitch: 0.42, marge: 1.1 }), calme = s.calme;
       s.calme = true; b = vueProduit(s, id); scene = s; s.onVue = tracer; s.image(); s.calme = calme; s.demander(); s.manipuler(); boite.classList.add('prete');
       r.querySelectorAll<HTMLInputElement>('[data-teinte]').forEach((i) => i.addEventListener('change', () => { etat[i.name as 'bois'] = Number(i.value); s.palette(palette(etat)); }));
-      r.querySelector('[data-cotes]')?.addEventListener('click', (e) => { const o = boite.classList.toggle('avec-cotes'); (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(o)); });
+      r.querySelector('button[data-cotes]')?.addEventListener('click', (e) => { const o = boite.classList.toggle('avec-cotes'); (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(o)); });
     } catch { boite.classList.add('sans3d'); r.querySelector('.teintes')?.remove(); }
   };
-  new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); 'requestIdleCallback' in window ? requestIdleCallback(() => void lancer(), { timeout: 1200 }) : setTimeout(lancer, 300); } }).observe(boite);
+  let pret = false;
+  r.addEventListener('vue3d', () => { if (!pret) { pret = true; void lancer(); } });
 }
+const panneaux = [...r.querySelectorAll<HTMLElement>('[data-panneau]')], boutons = [...r.querySelectorAll<HTMLButtonElement>('[data-voir]')], teintes = r.querySelector<HTMLElement>('.teintes');
+boutons.forEach((b) => b.addEventListener('click', () => {
+  const v = b.dataset.voir!; boutons.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); panneaux.forEach((p) => { p.hidden = p.dataset.panneau !== v; });
+  if (teintes) teintes.hidden = v !== '3d'; if (v === '3d') r.dispatchEvent(new Event('vue3d'));
+}));

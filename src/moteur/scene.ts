@@ -6,7 +6,7 @@ export interface Objet { cle: string; modele: string; x: number; z: number; ry?:
 export interface Piece3D { l: number; p: number; tapis?: { x: number; z: number; l: number; p: number }[]; cloisons?: { x: number; z: number; l: number; ry: number }[]; murs?: boolean; }
 export type Palette = Partial<Record<Teinte, string>>;
 
-export const PALETTE: Record<Teinte, string> = { bois: '#d2a877', clair: '#f5f5f8', sombre: '#3b3a4d', metal: '#a9adbd', tissu: '#7f8fd6', assise: '#3c4bc4', noir: '#25243a', plante: '#4f9a69', pot: '#f3efe8', sol: '#f1f2f9', tapis: '#c3cdf0', mur: '#ffffff', ecran: '#dfe6ff' };
+export const PALETTE: Record<Teinte, string> = { bois: '#d2a877', clair: '#f5f5f8', sombre: '#3a3b45', metal: '#a9adbd', tissu: '#69b4de', assise: '#ec6031', noir: '#24262f', plante: '#4f9a69', pot: '#f3efe8', sol: '#f2f5f8', tapis: '#c0def0', mur: '#ffffff', ecran: '#dfe6ff' };
 
 const VS = `#version 300 es
 layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in float t;
@@ -19,8 +19,8 @@ precision highp float; precision highp sampler2DShadow;
 in vec3 N, C; in vec4 L; uniform sampler2DShadow sh; uniform vec3 dir; uniform float a, vif; out vec4 o;
 void main(){ vec3 n=normalize(N); vec3 s=L.xyz*.5+.5; float k=0.; float u=1.1/2048.;
 for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) k+=texture(sh,vec3(s.xy+vec2(i,j)*u,s.z-.0012)); k/=9.;
-float d=max(dot(n,dir),0.)*k; vec3 amb=mix(vec3(.56,.58,.70),vec3(.74,.77,.86),n.y*.5+.5);
-vec3 c=C*(amb+vec3(.36,.335,.28)*d); c=mix(c,vec3(1.,.77,.24),vif); o=vec4(c*a,a); }`;
+float d=max(dot(n,dir),0.)*k; vec3 amb=mix(vec3(.57,.61,.70),vec3(.75,.79,.85),n.y*.5+.5);
+vec3 c=C*(amb+vec3(.36,.335,.28)*d); c=mix(c,vec3(.16,.65,.88),vif); o=vec4(c*a,a); }`;
 const VO = `#version 300 es
 layout(location=0) in vec3 p; uniform mat4 lvp; uniform vec4 m; uniform vec2 e;
 void main(){ vec3 q=p*e.y; gl_Position=lvp*vec4(q.x*m.z+q.z*m.w+m.x,q.y+e.x,-q.x*m.w+q.z*m.z+m.y,1.); }`;

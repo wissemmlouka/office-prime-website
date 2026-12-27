@@ -1,11 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
 import { SITE, lien } from '../../config';
-const S = [['direction', 'Agencement personnalisé d’espaces', 'Bureaux, stands, showrooms, boutiques et proshops : Office Prime conçoit des solutions sur mesure pour tirer le meilleur de votre surface.'], ['plateau', 'Fourniture et montage du mobilier', 'Le mobilier du catalogue est fourni et monté chez vous, pour un environnement de travail prêt à servir.'], ['reunion', 'Conception de salles de réunion', 'Des salles fonctionnelles et soignées, dessinées selon le nombre de participants et votre façon de vous réunir.']];
+const S = [{ i: 'ambiance', n: 1, t: 'Agencement personnalisé d’espaces', x: 'Bureaux, stands, showrooms, boutiques et proshops : Office Prime conçoit des solutions sur mesure pour tirer le meilleur de votre surface.' }, { i: 'bench-primavera-4', n: 0, t: 'Fourniture et montage du mobilier', x: 'Le mobilier du catalogue est fourni et monté chez vous, pour un environnement de travail prêt à servir.' }, { i: 'ambiance', n: 0, t: 'Conception de salles de réunion', x: 'Des salles fonctionnelles et soignées, dessinées selon le nombre de participants et votre façon de vous réunir.' }];
 ---
 <Base titre="Agencement, fourniture et montage | Office Prime" description="Office Prime conçoit, fournit et monte vos espaces de travail en Tunisie : agencement sur mesure, mobilier et salles de réunion.">
   <div class="page-t"><h1>Un espace de travail pris en charge de la conception à la production</h1><p>Plus de 25 ans d’expérience auprès des entreprises et des administrations, avec un réseau de professionnels du bâtiment et d’architectes.</p></div>
-  <div class="services">{S.map(([i, t, x]) => <section><img src={lien(`rendus/espace-${i}.webp`)} srcset={`${lien(`rendus/espace-${i}-s.webp`)} 560w, ${lien(`rendus/espace-${i}.webp`)} 1000w`} sizes="(max-width: 760px) 92vw, 50vw" width="1000" height="775" alt="" loading="lazy" /><div><h2>{t}</h2><p>{x}</p></div></section>)}</div>
+  <div class="services">{S.map(({ i, n, t, x }) => <section><Photo id={i} i={n} tailles="(max-width: 760px) 92vw, 50vw" /><div><h2>{t}</h2><p>{x}</p></div></section>)}</div>
   <section class="bloc valeurs"><h2>Trois façons de travailler</h2><ul><li><h3>Fidélité</h3><p>Suivre ses clients dans la durée, projet après projet.</p></li><li><h3>Porteurs d’idées</h3><p>Proposer, et pas seulement livrer ce qui est demandé.</p></li><li><h3>Passion pour le travail</h3><p>Soigner ce qui se voit comme ce qui ne se voit pas.</p></li></ul></section>
   <section class="bande simple"><h2>Commencez par le plan</h2><p>En deux minutes, vous avez une surface, un aménagement et une liste de mobilier à discuter.</p><div class="actions"><a class="btn soleil" href={lien('planifier/')}>Planifier mes bureaux</a><a class="btn sur" href={`tel:${SITE.telBrut}`}>{SITE.tel}</a></div></section>
 </Base>

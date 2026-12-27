@@ -9,7 +9,7 @@ const racine = document.querySelector<HTMLElement>('[data-plan]')!;
 const $ = <T extends HTMLElement>(s: string) => racine.querySelector<T>(s);
 const $$ = <T extends HTMLElement>(s: string) => [...racine.querySelectorAll<T>(s)];
 const base = racine.dataset.base!, complet = racine.dataset.plan === 'complet';
-const noms: Record<string, [string, string]> = JSON.parse(document.getElementById('noms')!.textContent!);
+const noms: Record<string, string[]> = JSON.parse(document.getElementById('noms')!.textContent!);
 const toile = $<HTMLCanvasElement>('canvas')!, scene3d = $('.scene')!, bulle = $('.bulle');
 let etat: Etat = depuisAdresse(location.hash), plan: Plan = implanter(etat), scene: Scene | null = null, actif: string | null = null, dessus = false;
 const m2 = (v: number) => `${Math.round(v)} m²`;
@@ -35,7 +35,7 @@ function ecrireTexte() {
       let c = vus.get(id);
       if (!c) {
         c = document.createElement('li'); c.dataset.id = id; const [nom, type] = noms[id];
-        c.innerHTML = `<a href="${page(racine, `produits/${id}/`)}"><img src="${base}rendus/${id}-s.webp" alt="" width="300" height="250" loading="lazy" decoding="async"><b></b><span class="n"></span><span class="t"></span></a>`;
+        c.innerHTML = `<a href="${page(racine, `produits/${id}/`)}"><img class="${noms[id][3]}" src="${base}photos/${id}-0-s.webp" alt="" width="400" height="300" loading="lazy" decoding="async"><b></b><span class="n"></span><span class="t"></span></a>`;
         c.querySelector('.n')!.textContent = nom; c.querySelector('.t')!.textContent = type;
       }
       c.querySelector('b')!.textContent = String(k);
@@ -106,7 +106,7 @@ $('[data-partager]')?.addEventListener('click', async () => {
 $('[data-image]')?.addEventListener('click', async () => {
   await demarrer(); if (!scene) return; scene.image();
   const c = document.createElement('canvas'), g = c.getContext('2d')!, W = toile.width, H = toile.height; c.width = W; c.height = H + 90;
-  g.fillStyle = '#d3dcf7'; g.fillRect(0, 0, c.width, c.height); g.drawImage(toile, 0, 0); g.fillStyle = '#1c1b3a'; g.font = `600 ${Math.round(W / 46)}px Familjen, sans-serif`;
+  g.fillStyle = '#d5e8f4'; g.fillRect(0, 0, c.width, c.height); g.drawImage(toile, 0, 0); g.fillStyle = '#14161c'; g.font = `600 ${Math.round(W / 46)}px Familjen, sans-serif`;
   g.fillText(`Office Prime  ${plan.postes} postes, ${m2(plan.surface)}, ${plan.l.toFixed(1)} × ${plan.p.toFixed(1)} m`, 30, H + 52);
   c.toBlob((b) => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `plan-office-prime-${etat.personnes}-personnes.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
 });

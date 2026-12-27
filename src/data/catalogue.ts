@@ -59,7 +59,7 @@ export const PRODUITS: Produit[] = [
   ...liste('rangements', [
     ['blocs-quatro-tre', 'Quatro et Tre', [450, 450, 750], 'blocs_quatro_tire', ['Quatro, 4 tiroirs : 450 × 450 × 750 mm', 'Tre, 3 tiroirs : 450 × 450 × 600 mm'], 'Caisson à tiroirs'],
     ['element-momento', 'Momento', [900, 450, 2000], 'element_momento', ['Élément haut : 900 × 450 × 2000 mm', 'Élément bas : 900 × 450 × 1200 mm']],
-    ['armoire-pm2', 'PM2', [1200, 450, 1050], undefined, ['Existe en grand modèle, hauteur 1980 mm'], 'Armoire'], ['casiers-bdc', 'BDC', null, undefined, undefined, 'Casiers'], ['vestiaire-met', 'Met.2 et Met.3', null, undefined, ['Met.2 : deux portes', 'Met.3 : trois portes'], 'Vestiaire métallique'],
+    ['armoire-pm2', 'PM2', [1200, 450, 1050], undefined, ['Existe en grand modèle, hauteur 1980 mm'], 'Armoire'], ['casiers-bdc', 'BDC', null, undefined, undefined, 'Casiers'], ['vestiaire-met', 'Met.2 et Met.3', null, undefined, ['Met.2 : deux cases', 'Met.3 : trois portes', 'Individuel : six cases'], 'Vestiaire métallique'],
   ]),
   ...liste('sieges-direction', ([['tekna-gm', 'Tekna GM'], ['tekna-pm', 'Tekna PM'], ['makkan', 'Makkan'], ['gucci', 'Gucci'], ['new-mirage-mesh', 'New Mirage Mesh'], ['free-pm', 'Free PM'], ['geox', 'Geox'], ['gts-gm', 'GTS GM'], ['kuala', 'Kuala'], ['leonardo', 'Leonardo'], ['rome-gm', 'Rome GM'], ['zaira', 'Zaira'], ['hogan-pm', 'Hogan PM'], ['reflex-gm', 'Reflex GM'], ['avion-gm', 'Avion GM'], ['lyda-pm-luge', 'Lyda PM sur luge'], ['rome-pm-luge', 'Rome PM sur luge']] as const).map(([i, n]): L => [i, n, null, n.toUpperCase()])),
   ...liste('sieges-cadres', (['Infotek', 'Atlanta', 'Ariel', 'Opera', 'Design', 'Nevada', 'Milano', 'Bologne', 'Sygma TR', 'Layer TR', 'Torino', 'Sky', 'Costa']).map((n): L => [n.toLowerCase().replace(' ', '-'), n, null, n.toUpperCase()])),
@@ -69,13 +69,15 @@ export const PRODUITS: Produit[] = [
   ...liste('accessoires', [
     ['separation-mobile', 'Séparation mobile', [1000, 460, 1400], 'separation_mobile', ['Panneau : 1000 × 1400 mm']], ['separation-fixe', 'Séparation fixe', [1000, 320, 1400], 'separation_fixe', ['Panneau : 1000 × 1400 mm']],
     ['coffre-k140', 'K140', [420, 560, 800], 'COFFRE FORT K140', undefined, 'Coffre-fort'], ['moro', 'Moro', null, 'MORO', undefined, 'Portemanteau'], ['apolloni', 'Apolloni', null, 'APOLLONI', undefined, 'Portemanteau'], ['capitani', 'Capitani', null, 'CAPITANI', undefined, 'Portemanteau'],
-    ['repose-pieds', 'Repose-pieds', null, 'REPOSE PIEDS'], ['corbeille', 'Corbeille', null, 'CORBEILLE'],
+    ['compteuse-billets', 'Compteuse de billets', null, 'COMPTEUSE BILLET'], ['repose-pieds', 'Repose-pieds', null, 'REPOSE PIEDS'], ['corbeille', 'Corbeille', null, 'CORBEILLE'],
   ]),
 ];
 // Les séparations n'annoncent que la largeur et la hauteur : la profondeur du pied n'est pas publiée.
 for (const p of PRODUITS) if (p.id.startsWith('separation')) p.dim = undefined;
 PRODUITS.push({ id: 'momento-bas', nom: 'Momento bas', rayon: 'rangements', type: 'Rangement', dim: [900, 450, 1200] });
 
+/** Vue 3D proposée quand les dimensions sont publiées ; sinon les photos suffisent. */
+export const en3d = (p: Produit) => !!p.dim;
 export const parId = new Map(PRODUITS.map((p) => [p.id, p]));
 export const rayon = (id: string) => RAYONS.find((r) => r.id === id)!;
 export const du = (id: string) => PRODUITS.filter((p) => p.rayon === id);

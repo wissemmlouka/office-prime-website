@@ -18,6 +18,7 @@ Node 22 : `npm install`, puis `npm run dev`. `npm run build` produit `dist/`, à
 | --- | --- |
 | Téléphone, WhatsApp, e-mail, adresse, réseaux | `src/config.ts` |
 | Produits, rayons, dimensions | `src/data/catalogue.ts` |
+| Photos | `public/photos/`, préparées par `tools/photos.py` (originaux non versionnés) |
 | Pièces de l'accueil | `src/data/espaces.ts` |
 | Formes 3D | `src/moteur/meubles.ts` |
 | Règles d'implantation | `src/plan/implanter.ts` |

@@ -19,7 +19,7 @@ const ecran = (x: number, y: number, z: number, ry = 0): Piece[] => placer([
 const clavier = (x: number, y: number, z: number, ry = 0): Piece[] => placer([{ l: 0.42, p: 0.13, h: 0.014, r: 0.02, y, t: 'clair' }, { x: 0.3, l: 0.06, p: 0.1, h: 0.02, r: 0.03, y, t: 'clair' }], x, z, ry);
 
 // ---- Bureaux ----
-function pietement(l: number, p: number, h: number, t: Teinte = 'metal'): Piece[] {
+function pietement(l: number, p: number, h: number, t: Teinte = 'noir'): Piece[] {
   const e = 0.05;
   return [-1, 1].flatMap((s) => [
     { x: s * (l / 2 - 0.09), z: -p / 2 + 0.07, l: e, p: e, h, r: 0.008, t },
@@ -28,6 +28,13 @@ function pietement(l: number, p: number, h: number, t: Teinte = 'metal'): Piece[
   ] as Piece[]);
 }
 function plateau(l: number, p: number, t: Teinte = 'bois', y = 0.75, r = 0.02): Piece { return { l, p, h: EP, y: y - EP, r, b: 0.005, t }; }
+
+/** Piètement en cadre fermé, comme les gammes Cube, Uno et Line. */
+const cadres = (l: number, p: number, t: Teinte = 'noir'): Piece[] => [...pietement(l, p, 0.75 - EP, t), ...[-1, 1].map((s): Piece => ({ x: s * (l / 2 - 0.09), l: 0.05, p: p - 0.14, h: 0.04, t }))];
+/** Plateau arrondi et pieds inclinés de la gamme Malaga. */
+const malaga = (t: Teinte, verre = false, c: Teinte = 'sombre'): Piece[] => [
+  { l: 2.4, p: 1, h: 0.035, y: 0.715, r: 0.46, b: 0.006, t, verre }, ...[-1, 1].flatMap((sx) => [-1, 1].map((sz): Piece => ({ x: sx * 0.86, z: sz * 0.33, l: 0.05, p: 0.07, h: 0.74, rz: sx * 13, rx: sz * -9, r: 0.02, f: 0.7, t: c === 'clair' ? 'clair' : 'noir' }))), { l: 1.7, p: 0.05, h: 0.05, y: 0.66, t: 'noir' },
+  ...placer([{ l: 0.5, p: 1.5, h: 0.56, y: 0.04, r: 0.01, t: c }, { l: 0.52, p: 1.52, h: 0.03, y: 0.6, r: 0.01, t: 'bois' }], -0.94, -0.62), ...ecran(0.2, 0.75, 0.12, 190), ...clavier(0.2, 0.75, -0.18, 180)];
 
 /** Bureau de direction : plateau épais, piètement plein, voile de fond, retour bas. Le siège est vers -z. */
 function direction(l: number, p: number, o: { retour?: [number, number, number]; plan?: Teinte; pied?: Teinte; voile?: Teinte; verre?: boolean } = {}): Piece[] {
@@ -52,8 +59,8 @@ function direction(l: number, p: number, o: { retour?: [number, number, number];
   return q;
 }
 
-function poste(l = 1.5, p = 0.75, retour?: [number, number], t: Teinte = 'bois'): Piece[] {
-  const q = [plateau(l, p, t), ...pietement(l, p, 0.75 - EP), ...ecran(0.05, 0.75, 0.17, 180), ...clavier(0.05, 0.75, -0.12, 180)];
+function poste(l = 1.5, p = 0.75, retour?: [number, number], t: Teinte = 'bois', pied: Teinte = 'noir'): Piece[] {
+  const q = [plateau(l, p, t), ...cadres(l, p, pied), ...ecran(0.05, 0.75, 0.17, 180), ...clavier(0.05, 0.75, -0.12, 180)];
   if (retour) q.push(...placer([plateau(retour[1], retour[0], t), { l: retour[1] - 0.04, p: 0.4, h: 0.6, y: 0.04, z: -retour[0] / 2 + 0.22, r: 0.01, t: 'clair' }], -l / 2 + retour[1] / 2, -p / 2 - retour[0] / 2));
   return q;
 }
@@ -209,23 +216,23 @@ const uzero = (): Piece[] => { // table en U 4,80 x 3,20
 /** Un modèle par identifiant de produit. */
 export const MODELES: Record<string, () => Piece[]> = {
   plante: () => plante(1.35),
-  'bureau-horizon': () => direction(2.2, 0.9, { retour: [2, 0.65, 0.6] }),
-  'bureau-u0': () => direction(2.4, 0.9, { retour: [1.6, 0.5, 0.6], pied: 'bois', voile: 'clair' }),
-  'bureau-white': () => direction(2.4, 1, { retour: [1.7, 0.5, 0.6], plan: 'clair', pied: 'clair' }),
-  'bureau-malaga': () => direction(2.4, 1, { pied: 'metal', voile: 'bois' }),
-  'bureau-malaga-verre': () => direction(2.4, 1, { pied: 'metal', plan: 'metal', voile: 'clair', verre: true }),
-  'bureau-malaga-emaille': () => direction(2.4, 1, { pied: 'metal', plan: 'clair', voile: 'clair' }),
-  'bureau-miami': () => direction(2.4, 0.9, { voile: 'bois' }),
+  'bureau-horizon': () => direction(2.2, 0.9, { retour: [2, 0.65, 0.6], voile: 'bois' }),
+  'bureau-u0': () => direction(2.4, 0.9, { retour: [1.6, 0.5, 0.6], pied: 'clair', voile: 'clair' }),
+  'bureau-white': () => malaga('bois', false, 'clair'),
+  'bureau-malaga': () => malaga('bois'),
+  'bureau-malaga-verre': () => malaga('metal', true),
+  'bureau-malaga-emaille': () => malaga('sombre'),
+  'bureau-miami': () => direction(2.4, 0.9, { voile: 'clair', pied: 'clair' }),
   'bureau-eleganza': () => direction(2.2, 0.9, { pied: 'clair' }),
-  'bureau-pingouin': () => direction(1.8, 0.9, { pied: 'clair', voile: 'noir' }),
+  'bureau-pingouin': () => poste(1.8, 0.9, undefined, 'bois', 'metal'),
   'bureau-square': () => poste(1.8, 0.9, [0.9, 0.6]),
   'bureau-cube': () => poste(1.8, 0.9),
-  'bureau-cube-verre': () => poste(1.8, 0.9, undefined, 'clair'),
-  'bureau-spline': () => direction(2.2, 0.9, { pied: 'metal', voile: 'metal' }),
+  'bureau-cube-verre': () => poste(1.8, 0.9, undefined, 'noir', 'metal'),
+  'bureau-spline': () => poste(2.2, 0.9, undefined, 'bois', 'clair'),
   'bureau-uno': () => poste(1.5, 0.75),
   'bureau-uno0': () => poste(1.5, 0.75, [0.9, 0.45]),
   'bureau-outline': () => poste(1.5, 0.75, [0.9, 0.45], 'clair'),
-  'bureau-line2': () => poste(1.8, 0.9, undefined, 'bois'),
+  'bureau-line2': () => poste(1.8, 0.9, undefined, 'clair'),
   'bench-primavera-6': () => bench(3.64, 1.22, 3),
   'bench-primavera-4': () => bench(2.42, 1.22, 2),
   'bench-malaga': () => bench(3, 1.5, 2),
@@ -236,14 +243,14 @@ export const MODELES: Record<string, () => Piece[]> = {
   'reunion-cube': () => tableRect(2.2, 0.9),
   'reunion-malaga': () => tableRonde(1.2, 'bois'),
   'reunion-biscotto': () => tableRonde(1.2, 'clair'),
-  'reunion-quadra': () => tableRect(1.2, 1.2),
+  'reunion-quadra': () => [{ l: 1.2, p: 1.2, h: 0.035, y: 0.715, r: 0.03, b: 0.006, t: 'bois' }, cyl(0, 0.02, 0, 0.09, 0.7, 'noir'), { l: 0.62, p: 0.62, h: 0.025, r: 0.03, b: 0.006, t: 'noir' }],
   'reunion-medi-art': () => tableRect(1.8, 0.9, 'clair', 'panneaux'),
   'reunion-uno': () => tableRect(3, 1.2),
-  'basse-horizon': () => [{ l: 0.6, p: 0.6, h: 0.035, y: 0.365, r: 0.02, b: 0.005, t: 'bois' }, { l: 0.44, p: 0.44, h: 0.03, y: 0.1, r: 0.02, t: 'sombre' }, ...[-1, 1].flatMap((s) => [-1, 1].map((k): Piece => ({ x: s * 0.25, z: k * 0.25, l: 0.03, p: 0.03, h: 0.365, t: 'metal' })))],
-  'basse-malaga': () => [{ l: 0.6, p: 0.6, h: 0.035, y: 0.365, r: 0.02, b: 0.005, t: 'clair' }, ...[-1, 1].flatMap((s) => [-1, 1].map((k): Piece => ({ x: s * 0.25, z: k * 0.25, l: 0.035, p: 0.035, h: 0.365, t: 'metal' })))],
+  'basse-horizon': () => [{ l: 0.6, p: 0.6, h: 0.035, y: 0.365, r: 0.005, b: 0.004, t: 'bois' }, ...[-1, 1].map((s): Piece => ({ x: s * 0.275, l: 0.03, p: 0.56, h: 0.365, t: 'clair' })), { l: 0.54, p: 0.02, h: 0.2, y: 0.16, t: 'clair' }],
+  'basse-malaga': () => [{ l: 0.6, p: 0.6, h: 0.035, y: 0.365, r: 0.005, b: 0.004, t: 'bois' }, ...[-1, 1].flatMap((s) => [{ x: s * 0.25, l: 0.03, p: 0.53, h: 0.03, t: 'noir' }, { x: s * 0.25, y: 0.335, l: 0.03, p: 0.53, h: 0.03, t: 'noir' }, ...[-1, 1].map((k): Piece => ({ x: s * 0.25, z: k * 0.25, l: 0.03, p: 0.03, h: 0.365, t: 'noir' }))] as Piece[])],
   'appoint-deporativo': () => [{ l: 0.5, p: 0.4, h: 0.025, y: 0.575, r: 0.05, b: 0.005, t: 'bois' }, { x: -0.2, l: 0.03, p: 0.3, h: 0.575, t: 'metal' }, { l: 0.44, p: 0.34, h: 0.02, r: 0.03, t: 'metal' }],
   'accueil-outline': () => accueil(1.4, 0.7, 1.1),
-  'accueil-square': () => accueil(1.8, 0.75, 1.15, { bande: 'tissu' }),
+  'accueil-square': () => accueil(1.8, 0.75, 1.15, { bande: 'bois' }),
   'accueil-prime': () => accueil(1.6, 0.75, 1.15, { bande: 'sombre' }),
   'accueil-prime-plus': () => accueil(3.2, 0.75, 1.15),
   'blocs-quatro-tre': () => [...placer(caisson(0.75, 4), -0.26, 0), ...placer(caisson(0.6, 3), 0.26, 0)],

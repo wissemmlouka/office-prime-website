@@ -1,30 +1,38 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Carte from '../../components/Carte.astro';
+import Photo from '../../components/Photo.astro';
 import Fleches from '../../components/Fleches.astro';
 import { SITE, lien } from '../../config';
-import { PRODUITS, cotes, du, parId, rayon, titre, type Produit } from '../../data/catalogue';
-import { ESPACES } from '../../data/espaces';
+import { PRODUITS, cotes, du, en3d, parId, rayon, titre, type Produit } from '../../data/catalogue';
+import { photos } from '../../data/photos';
 import { BOIS, TISSUS } from '../../client/etat';
 import { MODELES } from '../../moteur/meubles';
 export function getStaticPaths() { return PRODUITS.map((p) => ({ params: { id: p.id }, props: { p } })); }
 const { p } = Astro.props as { p: Produit };
-const r = rayon(p.rayon), t = titre(p), pieces = MODELES[p.id](), a = (...x: string[]) => pieces.some((q) => x.includes(q.t));
+const r = rayon(p.rayon), t = titre(p), pieces = en3d(p) ? MODELES[p.id]() : [], a = (...x: string[]) => pieces.some((q) => x.includes(q.t));
+const ph = photos(p.id), trois = en3d(p), coter = trois && !['element-momento', 'blocs-quatro-tre'].includes(p.id);
 const freres = du(p.rayon).filter((q) => q.id !== p.id);
-const lieu = ESPACES.find((e) => e.rayons.includes(p.rayon));
-const autour = lieu ? [...new Set(lieu.objets.map((o) => o.modele))].map((i) => parId.get(i)).filter((q): q is Produit => !!q && q.rayon !== p.rayon) : [];
-const ligne = [...freres, ...autour].slice(0, 12);
-const desc = `${t}${p.dim ? `, ${cotes(p)}` : ''}. À voir en 3D et au showroom Office Prime de La Marsa.`;
-const ld = { '@context': 'https://schema.org', '@type': 'Product', name: t, category: r.nom, brand: { '@type': 'Brand', name: SITE.nom }, image: new URL(lien(`rendus/${p.id}.webp`), Astro.site).href, ...(p.dim && { width: { '@type': 'QuantitativeValue', value: p.dim[0], unitCode: 'MMT' }, depth: { '@type': 'QuantitativeValue', value: p.dim[1], unitCode: 'MMT' }, height: { '@type': 'QuantitativeValue', value: p.dim[2], unitCode: 'MMT' } }) };
+const autour = ({ 'bureaux-direction': ['tekna-gm', 'gucci', 'bologne-luge', 'reunion-horizon', 'element-momento'], 'bureaux-cadre': ['infotek', 'magix', 'blocs-quatro-tre'], 'bureaux-operateurs': ['infotek', 'blocs-quatro-tre', 'separation-mobile'], 'call-center': ['infotek', 'atlanta', 'separation-mobile', 'momento-bas'], 'tables-reunion': ['sygma', 'moon', 'magix'], 'tables-basses': ['salon-costa', 'salon-squadra', 'salon-barcelone'], accueil: ['banquette-ala', 'banquette-iso', 'basse-malaga', 'opera'], salons: ['basse-malaga', 'appoint-deporativo', 'accueil-square'] } as Record<string, string[]>)[p.rayon] ?? [];
+const ligne = [...autour.map((i) => parId.get(i)!), ...freres].slice(0, 12);
+const desc = `${t}${p.dim ? `, ${cotes(p)}` : ''}. Photos, dimensions et devis auprès du showroom Office Prime de La Marsa.`;
+const ld = { '@context': 'https://schema.org', '@type': 'Product', name: t, category: r.nom, brand: { '@type': 'Brand', name: SITE.nom }, image: new URL(lien(`${ph[0].g}`), Astro.site).href, ...(p.dim && { width: { '@type': 'QuantitativeValue', value: p.dim[0], unitCode: 'MMT' }, depth: { '@type': 'QuantitativeValue', value: p.dim[1], unitCode: 'MMT' }, height: { '@type': 'QuantitativeValue', value: p.dim[2], unitCode: 'MMT' } }) };
 ---
-<Base titre={`${t} | Office Prime`} description={desc} image={`rendus/${p.id}.webp`} ld={ld}>
+<Base titre={`${t} | Office Prime`} description={desc} image={ph[0].g} ld={ld}>
   <article class="fiche" data-produit={p.id} data-nom={t} data-base={lien('')}>
-    <div class="scene un" data-cotes={p.dim && !['element-momento', 'blocs-quatro-tre'].includes(p.id) ? JSON.stringify(p.dim) : '[]'}>
-      <img class="affiche" src={lien(`rendus/${p.id}.webp`)} srcset={`${lien(`rendus/${p.id}-s.webp`)} 300w, ${lien(`rendus/${p.id}.webp`)} 720w`} sizes="(max-width: 960px) 100vw, 60vw" width="720" height="600" alt={t} fetchpriority="high" />
-      <canvas tabindex="0" role="img" aria-label={`${t} en 3D. Flèches gauche et droite pour le faire tourner.`}></canvas>
-      <svg class="cotes" aria-hidden="true"></svg>
-      <p class="tourner" aria-hidden="true">Faites-le tourner</p>
-      {p.dim && !['element-momento', 'blocs-quatro-tre'].includes(p.id) && <button type="button" class="b-cotes" data-cotes aria-pressed="false">Afficher les cotes</button>}
+    <div class="visuel">
+      <div class="grand">
+        {ph.map((_, i) => <div class="vue-photo" data-panneau={i} hidden={i > 0}><Photo id={p.id} i={i} alt={i ? `${t}, vue ${i + 1}` : t} vite={!i} tailles="(max-width: 960px) 100vw, 62vw" /></div>)}
+        {trois && <div class="scene un" data-panneau="3d" data-cotes={coter ? JSON.stringify(p.dim) : '[]'} hidden>
+          <img class="affiche" src={lien(`rendus/${p.id}.webp`)} width="1000" height="833" alt="" loading="lazy" />
+          <canvas tabindex="0" role="img" aria-label={`${t} en 3D. Flèches gauche et droite pour le faire tourner.`}></canvas>
+          <svg class="cotes" aria-hidden="true"></svg>
+          <p class="tourner" aria-hidden="true">Faites-le tourner</p>
+          {coter && <button type="button" class="b-cotes" data-cotes aria-pressed="false">Afficher les cotes</button>}
+          <p class="repli">Votre navigateur n’affiche pas la 3D.</p>
+        </div>}
+      </div>
+      {(ph.length > 1 || trois) && <div class="choix" role="group" aria-label="Vues">{ph.map((_, i) => <button type="button" data-voir={i} aria-pressed={i ? "false" : "true"} aria-label={`Photo ${i + 1}`}><Photo id={p.id} i={i} tailles="110px" /></button>)}{trois && <button type="button" data-voir="3d" aria-pressed="false" class="v3d"><img src={lien(`rendus/${p.id}-s.webp`)} width="600" height="500" alt="" loading="lazy" /><span>Voir en 3D</span></button>}</div>}
     </div>
     <div class="infos">
       <nav class="fil" aria-label="Fil d’Ariane"><a href={lien('catalogue/')}>Catalogue</a><a href={lien(`catalogue/#${r.id}`)}>{r.nom}</a></nav>
@@ -32,14 +40,14 @@ const ld = { '@context': 'https://schema.org', '@type': 'Product', name: t, cate
       {p.dim && <dl><div><dt>Longueur</dt><dd>{p.dim[0].toLocaleString('fr-FR')} mm</dd></div><div><dt>Profondeur</dt><dd>{p.dim[1].toLocaleString('fr-FR')} mm</dd></div><div><dt>Hauteur</dt><dd>{p.dim[2].toLocaleString('fr-FR')} mm</dd></div></dl>}
       {p.plus && <ul class="plus">{p.plus.map((x) => <li>{x}</li>)}</ul>}
       {!p.dim && !p.plus && <p>Dimensions et finitions sur demande.</p>}
-      {(a('bois') || a('assise', 'tissu')) && <div class="teintes">
+      {(a('bois') || a('assise', 'tissu')) && <div class="teintes" hidden>
         {a('bois') && <fieldset><legend>Plateau</legend>{BOIS.map(([n, c], i) => <label title={n}><input type="radio" data-teinte name="bois" value={i} checked={!i} autocomplete="off" /><i style={`background:${c}`}></i><span class="vh">{n}</span></label>)}</fieldset>}
         {a('assise', 'tissu') && <fieldset><legend>Revêtement</legend>{TISSUS.map(([n, c], i) => <label title={n}><input type="radio" data-teinte name="tissu" value={i} checked={!i} autocomplete="off" /><i style={`background:${c}`}></i><span class="vh">{n}</span></label>)}</fieldset>}
-        <p class="petit-t">Forme et teintes indicatives. Les finitions disponibles se confirment avec le devis.</p></div>}
+        <p class="petit-t">Ces teintes s’appliquent à la vue 3D, dont la forme est indicative. Les finitions disponibles se confirment avec le devis.</p></div>}
       <div class="achat"><div class="pas"><button type="button" data-pas="-1" aria-label="Un de moins">−</button><input name="quantite" type="number" inputmode="numeric" min="1" max="999" value="1" aria-label="Quantité" autocomplete="off" /><button type="button" data-pas="1" aria-label="Un de plus">+</button></div><button type="button" class="btn" data-ajouter>Ajouter à ma liste</button></div>
       <a class="lien" href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Bonjour Office Prime, je voudrais des informations sur : ${t}.`)}`} target="_blank" rel="noopener">Poser une question sur WhatsApp</a>
     </div>
   </article>
-  <section class="bloc" data-rangee><div class="tete"><h2>À côté, dans le même espace</h2><Fleches /></div><ul class="piste cartes">{ligne.map((q) => <li><Carte p={q} /></li>)}</ul></section>
+  <section class="bloc" data-rangee><div class="tete"><h2>À associer ou à comparer</h2><Fleches /></div><ul class="piste cartes">{ligne.map((q) => <li><Carte p={q} /></li>)}</ul></section>
   <script>import '../../client/produit';</script>
 </Base>

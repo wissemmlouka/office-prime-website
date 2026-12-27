@@ -3,7 +3,7 @@ import { DEFAUT } from './vues';
 /** Le plan tient dans l'adresse : on peut l'envoyer à un collègue ou à Office Prime. */
 export interface Etat extends Besoin { bois: number; tissu: number; }
 export const BOIS = [['Chêne', '#d2a877'], ['Blanc', '#eeeef3'], ['Noyer', '#8a5f45'], ['Graphite', '#55566a']] as const;
-export const TISSUS = [['Bleu', '#3c4bc4', '#7f8fd6'], ['Vert sauge', '#5f8a72', '#9dbaa8'], ['Moutarde', '#d9a02c', '#e9c679'], ['Gris', '#5b5d70', '#a3a6b8'], ['Bordeaux', '#8c2f45', '#bd7486']] as const;
+export const TISSUS = [['Orange', '#ec6031', '#69b4de'], ['Bleu', '#2178b5', '#8cc4e4'], ['Noir', '#2c2e37', '#8f949f'], ['Vert', '#6fae3c', '#b5d596'], ['Gris', '#7c818d', '#b6bac3']] as const;
 export const versAdresse = (e: Etat) => `p=${e.personnes}&d=${e.directions}&z=${+e.reunion}${+e.accueil}${+e.detente}${e.surface ? `&s=${e.surface}` : ''}${e.bois ? `&b=${e.bois}` : ''}${e.tissu ? `&t=${e.tissu}` : ''}`;
 const borne = (v: string | null, min: number, max: number, d: number) => { const n = Math.round(Number(v)); return v === null || v === '' || !Number.isFinite(n) ? d : Math.min(max, Math.max(min, n)); };
 export function depuisAdresse(h: string): Etat {

@@ -1,0 +1,8 @@
+---
+import { photos } from '../data/photos';
+import { lien } from '../config';
+interface Props { id: string; i?: number; alt?: string; tailles: string; vite?: boolean; }
+const { id, i = 0, alt = '', tailles, vite = false } = Astro.props;
+const p = photos(id)[i]; if (!p) throw new Error(`Photo ${id}-${i} manquante`);
+---
+<img class={p.blanc ? 'blanc' : undefined} src={lien(p.s)} srcset={`${lien(p.s)} 560w, ${lien(p.g)} ${p.l}w`} sizes={tailles} width={p.l} height={p.h} alt={alt} loading={vite ? 'eager' : 'lazy'} fetchpriority={vite ? 'high' : undefined} decoding="async" />

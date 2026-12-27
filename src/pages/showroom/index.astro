@@ -1,10 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { SITE, lien } from '../../config';
+import Photo from '../../components/Photo.astro';
+import { SITE } from '../../config';
 ---
 <Base titre="Showroom de La Marsa | Office Prime" description="Showroom Office Prime : N°2, GP9, Immeuble Azaeiz, Cité Essalama, 2076 La Marsa, Tunis.">
   <div class="showroom"><div><h1>Le showroom de La Marsa</h1><address>{SITE.adresse.map((l) => <span>{l}</span>)}</address><p>Appelez avant de passer pour vérifier que le modèle qui vous intéresse est exposé.</p>
     <div class="actions"><a class="btn" href={SITE.carte} rel="noopener">Voir le trajet</a><a class="btn clair" href={`https://wa.me/${SITE.whatsapp}`} rel="noopener">Écrire sur WhatsApp</a></div>
     <dl><div><dt>Téléphone</dt><dd><a href={`tel:${SITE.telBrut}`}>{SITE.tel}</a></dd></div><div><dt>E-mail</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div><div><dt>Instagram</dt><dd><a href={SITE.instagram} rel="noopener">@office.primetn</a></dd></div></dl></div>
-    <img src={lien('rendus/espace-accueil.webp')} width="1000" height="775" alt="Espace d’accueil dessiné avec le mobilier Office Prime" fetchpriority="high" /></div>
+    <figure><Photo id="ambiance" i={2} alt="Bureau Pingouin dans un bureau de direction" vite tailles="(max-width: 960px) 92vw, 50vw" /><figcaption class="petit-t">Le bureau Pingouin, photo du catalogue.</figcaption></figure></div>
 </Base>
